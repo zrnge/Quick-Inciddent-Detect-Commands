@@ -1,4 +1,4 @@
-# Quick inciddent detection commands
+# Quick inciddent detection commands for Windows
 
 ----
 Network Connection
@@ -8,5 +8,5 @@ Network Connection
 ----
 Persistence Mechanism
 ```powershell
-Get-CimInstance Win32_StartupCommand
+Get-CimInstance Win32_StartupCommand | Format-Table -AutoSize
 ```
