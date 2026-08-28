@@ -1,4 +1,4 @@
-# Quick-Inciddent-Detection-Commands
+# Quick inciddent detection commands
 
 ---
 Network Connection
