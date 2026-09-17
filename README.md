@@ -14,3 +14,25 @@ Persistence through Scheduled Task
 ```powershell
 Get-ScheduledTask | ForEach-Object {$t=$_; foreach($a in $t.Actions){if ($a.Execute -match '\\(Temp|AppData|ProgramData|Users\\Public|Downloads)\\|powershell|cmd\.exe|wscript|cscript|mshta|rundll32|regsvr32'){[PSCustomObject]@{Task=$t.TaskName;Path=$t.TaskPath;State=$t.State;Execute=$a.Execute;Arguments=$a.Arguments}}}} | Format-Table -AutoSize
 ```
+----
+Connected Devices
+```powershell
+#specify the incident time frame.
+$StartDate = Get-Date "2026-09-16"
+$EndDate   = Get-Date "2026-09-17"
+
+Get-PnpDevice | ForEach-Object {
+    $InstallDateProp = $_ | Get-PnpDeviceProperty -KeyName "DEVPKEY_Device_InstallDate" -ErrorAction SilentlyContinue
+    
+    if ($InstallDateProp.Data) {
+        [PSCustomObject]@{
+            FriendlyName = $_.FriendlyName
+            InstanceId   = $_.InstanceId
+            InstallDate  = $InstallDateProp.Data
+            Status       = $_.Status
+        }
+    }
+} | Where-Object { $_.InstallDate -ge $StartDate -and $_.InstallDate -le $EndDate } | 
+    Select-Object -Property InstallDate, FriendlyName | 
+    Sort-Object InstallDate
+```
