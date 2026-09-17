@@ -36,3 +36,19 @@ Get-PnpDevice | ForEach-Object {
     Select-Object -Property InstallDate, FriendlyName | 
     Sort-Object InstallDate
 ```
+----
+
+Windows Run dialog Box - Run Most Recently Used - Registery
+```powershell
+$path = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU"
+$mru = Get-ItemProperty $path
+$order = $mru.MRUList.ToCharArray()
+
+foreach ($letter in $order) {
+    $command = $mru.$letter -replace '\\1$', ''
+    [PSCustomObject]@{
+        Order   = $letter
+        Command = $command
+    }
+}
+```
