@@ -52,3 +52,8 @@ foreach ($letter in $order) {
     }
 }
 ```
+----
+Process - Hash and Signature
+```powershell
+(Get-Process).path |ForEach-Object {$pa=$_; if ($pa){$hash=Get-FileHash $pa;$auth = Get-AuthenticodeSignature $pa}  [PSCustomObject]@{path=$pa; hash=$hash.hash;auth=$auth.status }} | Format-Table -AutoSize
+```
