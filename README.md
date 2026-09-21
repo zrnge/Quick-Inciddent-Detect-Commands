@@ -57,3 +57,54 @@ Process - Hash and Signature
 ```powershell
 (Get-Process).path |ForEach-Object {$pa=$_; if ($pa){$hash=Get-FileHash $pa;$auth = Get-AuthenticodeSignature $pa}  [PSCustomObject]@{path=$pa; hash=$hash.hash;auth=$auth.status }} | Format-Table -AutoSize
 ```
+
+----
+putting all together 
+```powershell
+$processes = Get-Process
+
+foreach ($p in $processes) {
+
+    try {
+        $path = $p.Path
+    }
+    catch {
+        continue
+    }
+
+    if (-not $path) {
+        continue
+    }
+
+    try {
+        $sha256 = (Get-FileHash -Path $path -Algorithm SHA256 -ErrorAction Stop).Hash
+    }
+    catch {
+        $sha256 = $null
+    }
+
+    try {
+        $sig = Get-AuthenticodeSignature -FilePath $path -ErrorAction Stop
+    }
+    catch {
+        $sig = $null
+    }
+
+    try {
+        $net = Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue
+    }
+    catch {
+        $net = $null
+    }
+
+    [PSCustomObject]@{
+        ProcessName = $p.ProcessName
+        PID         = $p.Id
+        Path        = $path
+        SHA256      = $sha256
+        Signature   = $sig.Status
+        RemoteIP    = $net.RemoteAddress -join ', '
+        RemotePort  = $net.RemotePort -join ', '
+    }
+}
+```
